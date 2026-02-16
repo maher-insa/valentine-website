@@ -1,0 +1,467 @@
+import React, { useState, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Lock, MapPin, Heart, ChevronRight, ChevronLeft } from 'lucide-react';
+
+// --- CONFIG & CONSTANTS ---
+// Each scene now has a gallery where each image has its own specific note and hotspot position
+const DESTINATIONS = [
+  {
+    id: "intro",
+    title: "The Departure",
+    location: "Home",
+    password: "start",
+    content: "“There are places in the world that exist only when you’re standing next to me.”",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&q=80&w=2000",
+        note: "Put your earphones in. Don't ask why.",
+        x: "50%", y: "40%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1516280440614-6697288d5d38?auto=format&fit=crop&q=80&w=2000",
+        note: "The music is starting. Close your eyes.",
+        x: "30%", y: "60%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1621112904887-419379ce6824?auto=format&fit=crop&q=80&w=2000",
+        note: "I'm taking you somewhere special.",
+        x: "70%", y: "30%"
+      }
+    ]
+  },
+  {
+    id: "santorini",
+    title: "The Edge of Blue",
+    location: "Oia, Santorini",
+    password: "sweetheart",
+    content: "The sun doesn't rise here—it bleeds. First bruised peach, then gold threading through the clouds.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&q=80&w=2000",
+        note: "The blue domes float above us like clouds.",
+        x: "35%", y: "45%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&q=80&w=2000",
+        note: "Smell the thyme honey and warm pistachios.",
+        x: "60%", y: "55%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1613395877344-13d4c79e42d0?auto=format&fit=crop&q=80&w=2000",
+        note: "I squeeze your hand once. You squeeze back twice.",
+        x: "50%", y: "75%"
+      }
+    ]
+  },
+  {
+    id: "kyoto",
+    title: "A Thousand Gates",
+    location: "Fushimi Inari, Kyoto",
+    password: "moonlight",
+    content: "Ten thousand vermillion gates tunnel upward. The light comes in slices—thin gold blades cutting through the shadow.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&q=80&w=2000",
+        note: "The light between the gates comes in slices of gold.",
+        x: "50%", y: "50%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1578271887552-5ac3a72752bc?auto=format&fit=crop&q=80&w=2000",
+        note: "The air smells of cedar and old incense.",
+        x: "20%", y: "65%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1545529468-42764ef8c85f?auto=format&fit=crop&q=80&w=2000",
+        note: "Make a wish. Don't tell me what it is yet.",
+        x: "75%", y: "40%"
+      }
+    ]
+  },
+  {
+    id: "paris",
+    title: "The City of Light",
+    location: "Montmartre, Paris",
+    password: "soulmate",
+    content: "Paris doesn’t greet you. Paris waits for you to come to it. The afternoon light here turns the cobblestones into gold.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?auto=format&fit=crop&q=80&w=2000",
+        note: "Smell the air? Butter. Sugar. Stone.",
+        x: "40%", y: "30%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&q=80&w=2000",
+        note: "A Paris-Brest so rich it tastes like hazelnut silk.",
+        x: "80%", y: "60%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1511739001486-6bfe10ce7859?auto=format&fit=crop&q=80&w=2000",
+        note: "The city spreads out like a smoothed love letter.",
+        x: "25%", y: "75%"
+      }
+    ]
+  },
+  {
+    id: "amalfi",
+    title: "Where Mountains Fall",
+    location: "Ravello, Amalfi Coast",
+    password: "starlight",
+    content: "The mountains dared to fall into the sea here. We're at the Terrace of Infinity, 700 meters up.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&q=80&w=2000",
+        note: "The lemon trees are suspended by faith.",
+        x: "50%", y: "70%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&q=80&w=2000",
+        note: "The sun is setting behind Capri, melting into indigo.",
+        x: "20%", y: "40%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1595855709940-a8d431631b6c?auto=format&fit=crop&q=80&w=2000",
+        note: "Candlelight is dancing in your eyes.",
+        x: "80%", y: "30%"
+      }
+    ]
+  },
+  {
+    id: "maldives",
+    title: "Where Stars Fall",
+    location: "Private Island, Maldives",
+    password: "destiny",
+    content: "The line between water and sky has disappeared. Above us: a river of stars. Below us: the ocean answering.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&q=80&w=2000",
+        note: "Bioluminescence glowing at our feet.",
+        x: "50%", y: "85%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&q=80&w=2000",
+        note: "That's the Milky Way, right above us.",
+        x: "50%", y: "15%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1540206395-688085723adb?auto=format&fit=crop&q=80&w=2000",
+        note: "Just the sound of water and your breathing.",
+        x: "15%", y: "55%"
+      }
+    ]
+  },
+  {
+    id: "epilogue",
+    title: "The Only Place",
+    location: "Always Together",
+    password: "forever",
+    content: "You are every place I’ve ever described. The destination was never the point.",
+    gallery: [
+      {
+        url: "https://images.unsplash.com/photo-1490730141103-6cac27aaab94?auto=format&fit=crop&q=80&w=2000",
+        note: "You are the journey, the map, and the home.",
+        x: "50%", y: "50%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?auto=format&fit=crop&q=80&w=2000",
+        note: "I will never stop building worlds for you.",
+        x: "50%", y: "50%"
+      },
+      {
+        url: "https://images.unsplash.com/photo-1504280509243-4a375a16df3d?auto=format&fit=crop&q=80&w=2000",
+        note: "Happy Valentine's Day, my love.",
+        x: "50%", y: "50%"
+      }
+    ]
+  }
+];
+
+const FloatingHearts = () => {
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {[...Array(30)].map((_, i) => (
+        <motion.div
+          key={i}
+          initial={{ y: "110vh", x: Math.random() * 100 + "vw", opacity: 0, scale: 0.5 }}
+          animate={{ 
+            y: "-10vh", 
+            opacity: [0, 0.7, 0],
+            scale: [0.8, 1.8, 0.8]
+          }}
+          transition={{ 
+            duration: 10 + Math.random() * 15, 
+            repeat: Infinity, 
+            delay: Math.random() * 10,
+            ease: "linear"
+          }}
+          className="absolute"
+        >
+          <Heart className="text-rose-500/40 fill-rose-500/30 w-16 h-16 md:w-32 md:h-32 blur-[2px]" />
+        </motion.div>
+      ))}
+    </div>
+  );
+};
+
+export default function App() {
+  const [unlockedIndices, setUnlockedIndices] = useState([0]);
+  const [activeTab, setActiveTab] = useState(0);
+  const [passInput, setPassInput] = useState("");
+  const [showError, setShowError] = useState(false);
+  const [activeNote, setActiveNote] = useState(null);
+  const scrollContainerRef = useRef(null);
+
+  const handleUnlock = (e) => {
+    e.preventDefault();
+    const nextIdx = unlockedIndices.length;
+    if (nextIdx >= DESTINATIONS.length) return;
+
+    if (passInput.toLowerCase().trim() === DESTINATIONS[nextIdx].password) {
+      setUnlockedIndices([...unlockedIndices, nextIdx]);
+      setActiveTab(nextIdx);
+      setPassInput("");
+      setShowError(false);
+      setActiveNote(null);
+      if (scrollContainerRef.current) scrollContainerRef.current.scrollLeft = 0;
+    } else {
+      setShowError(true);
+      setTimeout(() => setShowError(false), 1500);
+    }
+  };
+
+  const scrollGallery = (direction) => {
+    if (scrollContainerRef.current) {
+      const scrollAmount = scrollContainerRef.current.offsetWidth;
+      scrollContainerRef.current.scrollBy({
+        left: direction === 'next' ? scrollAmount : -scrollAmount,
+        behavior: 'smooth'
+      });
+      setActiveNote(null); // Clear notes when scrolling
+    }
+  };
+
+  const handleTabChange = (index) => {
+    setActiveTab(index);
+    setActiveNote(null);
+    setTimeout(() => {
+        if (scrollContainerRef.current) scrollContainerRef.current.scrollLeft = 0;
+    }, 10);
+  };
+
+  const currentDest = DESTINATIONS[activeTab];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#2d0a1a] via-[#1a050f] to-black text-rose-50 font-sans selection:bg-rose-500/30 overflow-x-hidden transition-colors duration-1000 pb-24">
+      <FloatingHearts />
+
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-[-10%] left-0 w-full h-[60%] bg-gradient-to-b from-rose-600/20 to-transparent blur-[120px]" />
+      </div>
+
+      <header className="relative z-10 py-10 text-center">
+        <motion.div 
+          initial={{ scale: 0.9, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="inline-flex items-center gap-4 bg-white/5 backdrop-blur-xl px-8 py-3 rounded-full border border-white/10 shadow-2xl"
+        >
+          <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
+          <h1 className="font-serif text-xl md:text-2xl text-rose-100 tracking-[0.2em] uppercase font-bold">A Valentine's Journey</h1>
+          <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
+        </motion.div>
+      </header>
+
+      <main className="relative z-10 w-full max-w-6xl mx-auto space-y-10">
+        
+        <div className="px-6 text-center space-y-3">
+           <motion.p 
+            key={`loc-${activeTab}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-rose-400 font-serif italic text-xl flex items-center justify-center gap-2"
+           >
+              <MapPin className="w-4 h-4" /> {currentDest.location}
+           </motion.p>
+           <motion.h2 
+            key={`title-${activeTab}`}
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="text-5xl md:text-7xl font-serif font-bold text-white leading-tight drop-shadow-2xl"
+           >
+             {currentDest.title}
+           </motion.h2>
+        </div>
+
+        {/* --- SCROLLABLE PHOTO GALLERY WITH CLICKABLE HOTSPOTS --- */}
+        <div className="relative group/gallery px-4 md:px-0">
+            <div 
+              ref={scrollContainerRef}
+              className="flex overflow-x-auto snap-x snap-mandatory gap-6 scrollbar-hide w-full pb-4"
+              onScroll={() => activeNote && setActiveNote(null)}
+            >
+              {currentDest.gallery.map((item, idx) => (
+                <div
+                  key={`${currentDest.id}-${idx}`}
+                  className="relative min-w-[90vw] md:min-w-full h-[60vh] md:h-[70vh] flex-shrink-0 snap-center rounded-[3rem] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10"
+                >
+                  <img 
+                    src={item.url} 
+                    alt="Memory" 
+                    className="w-full h-full object-cover select-none pointer-events-none"
+                  />
+                  
+                  {/* Dark gradient for atmosphere */}
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-rose-950/40" />
+
+                  {/* Hotspot Heart */}
+                  <motion.button
+                    initial={{ scale: 0 }}
+                    animate={{ scale: [0, 1.2, 1] }}
+                    transition={{ delay: 0.5, repeat: Infinity, repeatDelay: 4 }}
+                    onClick={() => setActiveNote(activeNote === item.note ? null : item.note)}
+                    style={{ left: item.x, top: item.y }}
+                    className="absolute w-12 h-12 -ml-6 -mt-6 flex items-center justify-center group/spot"
+                  >
+                    <span className="absolute inset-0 bg-rose-500 rounded-full animate-ping opacity-60" />
+                    <span className="relative bg-white backdrop-blur-md rounded-full p-2.5 text-rose-600 shadow-2xl border border-rose-200 transition-transform group-hover/spot:scale-125">
+                      <Heart className={`w-5 h-5 ${activeNote === item.note ? 'fill-rose-500' : 'fill-none'}`} />
+                    </span>
+                  </motion.button>
+                </div>
+              ))}
+              <div className="min-w-[1px] flex-shrink-0" />
+            </div>
+
+            {/* Note Popup Overlay */}
+            <AnimatePresence>
+                {activeNote && (
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.9, y: 10 }}
+                        className="absolute inset-x-10 bottom-12 md:bottom-20 flex justify-center z-50"
+                    >
+                        <div className="bg-white/95 backdrop-blur-2xl px-10 py-6 rounded-[2rem] shadow-[0_10px_40px_rgba(0,0,0,0.3)] border border-rose-100 max-w-lg text-center">
+                            <Heart className="w-5 h-5 text-rose-500 fill-rose-500 mx-auto mb-3" />
+                            <p className="text-xl md:text-2xl font-serif italic text-rose-950 leading-relaxed">
+                                "{activeNote}"
+                            </p>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Desktop Navigation Arrows */}
+            <button 
+                onClick={() => scrollGallery('prev')}
+                className="absolute left-10 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white hover:bg-rose-500 hover:scale-110 transition-all opacity-0 group-hover/gallery:opacity-100 hidden md:flex"
+            >
+                <ChevronLeft className="w-8 h-8" />
+            </button>
+            <button 
+                onClick={() => scrollGallery('next')}
+                className="absolute right-10 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-black/40 backdrop-blur-xl border border-white/20 flex items-center justify-center text-white hover:bg-rose-500 hover:scale-110 transition-all opacity-0 group-hover/gallery:opacity-100 hidden md:flex"
+            >
+                <ChevronRight className="w-8 h-8" />
+            </button>
+        </div>
+
+        <div className="px-6 max-w-2xl mx-auto space-y-12 relative z-10">
+          
+          <div className="text-center bg-white/5 backdrop-blur-md rounded-[2.5rem] p-10 border border-white/10 shadow-inner">
+             <p className="text-xl md:text-2xl text-rose-100/90 leading-relaxed font-serif italic">
+               {currentDest.content}
+             </p>
+          </div>
+
+          {/* Timeline & Progress */}
+          <div className="space-y-6">
+            <div className="flex justify-center items-center gap-3 flex-wrap">
+              {DESTINATIONS.map((dest, i) => {
+                const isUnlocked = unlockedIndices.includes(i);
+                const isActive = activeTab === i;
+                return (
+                  <button
+                    key={dest.id}
+                    onClick={() => isUnlocked && handleTabChange(i)}
+                    className={`h-14 w-14 rounded-2xl flex items-center justify-center transition-all duration-500 ${
+                      isActive 
+                        ? 'bg-rose-500 text-white shadow-[0_0_30px_rgba(244,63,94,0.6)] rotate-12 scale-110' 
+                        : isUnlocked 
+                          ? 'bg-rose-900/40 text-rose-200 border border-rose-500/20 hover:bg-rose-500/20' 
+                          : 'bg-white/5 text-white/10 cursor-not-allowed border border-dashed border-white/10'
+                    }`}
+                  >
+                    {isUnlocked ? (
+                      <span className="font-bold text-lg font-serif">{i + 1}</span>
+                    ) : (
+                      <Lock className="w-4 h-4 opacity-50" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-center text-xs uppercase tracking-[0.4em] text-rose-500/80 font-black">Path of Memories</p>
+          </div>
+
+          {/* Unlock Form */}
+          {unlockedIndices.length < DESTINATIONS.length && (
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              className="pt-10 border-t border-rose-500/20"
+            >
+              <form onSubmit={handleUnlock} className="space-y-5">
+                <div className="text-center">
+                  <label className="text-sm font-bold uppercase tracking-widest text-rose-300">The Next Secret Word</label>
+                </div>
+                <div className="relative max-w-sm mx-auto group">
+                  <input 
+                    type="text" 
+                    value={passInput}
+                    onChange={(e) => setPassInput(e.target.value)}
+                    placeholder="Enter password..."
+                    className={`w-full bg-black/60 border-2 rounded-[1.5rem] px-6 py-5 text-center text-xl text-white placeholder-rose-500/20 outline-none transition-all ${
+                      showError ? 'border-rose-500 animate-shake' : 'border-rose-500/30 focus:border-rose-500'
+                    }`}
+                  />
+                  <button 
+                    type="submit" 
+                    className="absolute right-3 top-3 bottom-3 aspect-square bg-rose-500 rounded-xl flex items-center justify-center text-white hover:bg-rose-400 shadow-lg"
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </button>
+                </div>
+                {showError && (
+                  <p className="text-center text-sm font-bold text-rose-500 uppercase tracking-widest animate-pulse">
+                    Not quite yet, my love...
+                  </p>
+                )}
+              </form>
+            </motion.div>
+          )}
+
+          {activeTab === DESTINATIONS.length - 1 && (
+            <div className="text-center py-16 space-y-6">
+               <div className="w-32 h-px bg-gradient-to-r from-transparent via-rose-500 to-transparent mx-auto" />
+               <h3 className="text-7xl font-serif italic text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">Forever.</h3>
+               <p className="text-rose-400 text-sm tracking-[0.6em] uppercase font-black">February 14, 2026</p>
+            </div>
+          )}
+
+        </div>
+      </main>
+
+      <style dangerouslySetInnerHTML={{ __html: `
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-6px); }
+          75% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.15s ease-in-out infinite; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap');
+        .font-serif { font-family: 'Playfair Display', serif; }
+      `}} />
+    </div>
+  );
+}
